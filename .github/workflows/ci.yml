@@ -1,0 +1,72 @@
+# Move this file to .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xorg-dev libwayland-dev libxkbcommon-dev \
+            libgl-dev xvfb mesa-utils libgl1-mesa-dri
+
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install ninja || true
+
+      - name: Set up MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake --preset dev
+
+      - name: Build
+        run: cmake --build --preset dev
+
+      - name: Unit tests
+        run: ctest --preset dev
+
+      # Linux runners have no GPU, but Mesa's software renderer (llvmpipe) supports
+      # OpenGL 4.1+, so we can open a real window and render a few frames headlessly.
+      - name: Render smoke test (Mesa, headless)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a ./build/dev/apps/sandbox/ember_sandbox --frames 10
+
+  sanitizers:
+    name: ASan + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configure
+        run: cmake --preset asan
+      - name: Build
+        run: cmake --build --preset asan
+      - name: Unit tests
+        run: ctest --preset asan
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check formatting
+        run: |
+          find engine apps tests \( -name '*.cpp' -o -name '*.h' -o -name '*.mm' \) -print0 \
+            | xargs -0 clang-format --dry-run --Werror

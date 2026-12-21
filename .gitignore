@@ -30,3 +30,15 @@
 *.exe
 *.out
 *.app
+
+# Build output
+build/
+out/
+CMakeUserPresets.json
+
+# IDE folders
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
