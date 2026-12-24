@@ -1,4 +1,4 @@
-# Ember
+# Ember Engine
 
 ![CI](https://github.com/johnnygamedev/Ember-Engine/actions/workflows/ci.yml/badge.svg)
 
