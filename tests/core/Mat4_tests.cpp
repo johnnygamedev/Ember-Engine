@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "ember/core/math/mat4.h"
 using ember::Mat4;
+using ember::Vec4;
 
 TEST(Mat4, ColumnMajorLayout) {
     Mat4 t = Mat4::identity();
@@ -8,7 +9,6 @@ TEST(Mat4, ColumnMajorLayout) {
     EXPECT_EQ(t.m[12], 5.0f);
     EXPECT_EQ(t(1, 1), 1.0f);
     EXPECT_EQ(t(1, 0), 0.0f);
-
 }
 static Mat4 fromRows(const float (&r)[4][4]) {
     Mat4 out;
@@ -29,4 +29,13 @@ TEST(Mat4, MultiplyKnownResult) {
     const Mat4 expected = fromRows({{2, 5, 8, 11}, {10, 17, 20, 23}, {18, 29, 32, 35}, {26, 41, 44, 47}});
     EXPECT_EQ(a * b, expected);
     EXPECT_NE(b * a, expected);
+}
+
+TEST(Mat4, TranslationMovesPointsNotDirections) {
+    Mat4 t = Mat4::identity();
+    t(0, 3) = 1.0f;
+    t(1, 3) = 2.0f;
+    t(2, 3) = 3.0f;
+    EXPECT_EQ((t * Vec4{0, 0, 0, 1}), (Vec4{1, 2, 3, 1}));
+    EXPECT_EQ((t * Vec4{1, 0, 0, 0}), (Vec4{1, 0, 0, 0}));
 }

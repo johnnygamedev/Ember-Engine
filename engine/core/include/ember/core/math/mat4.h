@@ -33,4 +33,11 @@ constexpr Mat4 operator*(const Mat4& a, const Mat4& b) {
     }
     return result;
 }
+
+constexpr Vec4 operator*(const Mat4& a, const Vec4& v) {
+    return {a(0, 0) * v.x + a(0, 1) * v.y + a(0, 2) * v.z + a(0, 3) * v.w,
+            a(1, 0) * v.x + a(1, 1) * v.y + a(1, 2) * v.z + a(1, 3) * v.w,
+            a(2, 0) * v.x + a(2, 1) * v.y + a(2, 2) * v.z + a(2, 3) * v.w,
+            a(3, 0) * v.x + a(3, 1) * v.y + a(3, 2) * v.z + a(3, 3) * v.w};
+}
 }  // namespace ember

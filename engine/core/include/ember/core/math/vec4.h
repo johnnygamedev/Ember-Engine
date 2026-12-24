@@ -29,8 +29,7 @@ struct Vec4 {
         w *= s;
         return *this;
     }
- 
-    friend constexpr bool operator==(const Vec4&, const Vec4&) = default;
 
+    friend constexpr bool operator==(const Vec4&, const Vec4&) = default;
 };
 }  // namespace ember
