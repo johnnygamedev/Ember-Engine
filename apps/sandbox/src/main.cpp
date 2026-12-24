@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
         glfwGetFramebufferSize(window, &width, &height);  // pixels, not points (Retina-safe)
         glViewport(0, 0, width, height);
 
-        glClearColor(0.08f, 0.10f, 0.14f, 1.0f);
+        glClearColor(0.16f, 0.06f, 0.03f, 1.0f);  // dark ember
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glfwSwapBuffers(window);

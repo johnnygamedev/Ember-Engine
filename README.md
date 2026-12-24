@@ -1,6 +1,6 @@
 # Ember
 
-![CI](https://github.com/johnnygamedev/Ember/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/johnnygamedev/Ember-Engine/actions/workflows/ci.yml/badge.svg)
 
 A C++20 3D graphics and physics engine built from scratch on **OpenGL 4.1 core**, with a custom
 rigid-body physics solver, Lua scripting, unit tests and CI on Windows, macOS and Linux.
