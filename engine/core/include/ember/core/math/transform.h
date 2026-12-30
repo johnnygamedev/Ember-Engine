@@ -24,10 +24,10 @@ inline Mat4 rotationZ(float radians) {
     const float c = std::cos(radians);
     const float s = std::sin(radians);
     Mat4 result = Mat4::identity();
-    //
-    //
-    //
-    //
+    result(0, 0) = c;
+    result(0, 1) = -s;
+    result(1, 0) = s;
+    result(1, 1) = c;
     return result;
 }
 
