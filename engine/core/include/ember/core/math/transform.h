@@ -30,5 +30,25 @@ inline Mat4 rotationZ(float radians) {
     result(1, 1) = c;
     return result;
 }
+inline Mat4 rotationX(float radians) {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    Mat4 result = Mat4::identity();
+    result(1, 1) = c;
+    result(1, 2) = -s;
+    result(2, 1) = s;
+    result(2, 2) = c;
+    return result;
+}
+inline Mat4 rotationY(float radians) {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    Mat4 result = Mat4::identity();
+    result(0, 0) = c;
+    result(2, 0) = -s;
+    result(0, 2) = s;
+    result(2, 2) = c;
+    return result;
+}
 
 }  // namespace ember
