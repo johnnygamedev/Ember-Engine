@@ -20,7 +20,45 @@ void onKey(GLFWwindow* window, int key, int /*scancode*/, int action, int /*mods
         glfwSetWindowShouldClose(window, GLFW_TRUE);
     }
 }
+constexpr const char* kVertexShader = R"(#version 410 core
+layout(location = 0) in vec3 aPos;
+void main() {
+    gl_Position = vec4(aPos, 1.0);
+}
+)";
 
+constexpr const char* kFragmentShader = R"(#version 410 core
+out vec4 fragColor;
+void main() {
+    fragColor = vec4(1.0, 0.45, 0.1, 1.0);
+}
+)";
+
+GLuint compileShader(GLenum type, const char* source) {
+    const GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+    GLint ok = GL_FALSE;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+    if (ok != GL_TRUE) {
+        char message[512] = {};
+        glGetShaderInfoLog(shader, sizeof(message), nullptr, message);
+        ember::log::error("Shader error: {}", static_cast<const char*>(message));
+    }
+    return shader;
+}
+
+GLuint createProgram() {
+    const GLuint vertex = compileShader(GL_VERTEX_SHADER, kVertexShader);
+    const GLuint fragment = compileShader(GL_FRAGMENT_SHADER, kFragmentShader);
+    const GLuint program = glCreateProgram();
+    glAttachShader(program, vertex);
+    glAttachShader(program, fragment);
+    glLinkProgram(program);
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
+    return program;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -61,6 +99,24 @@ int main(int argc, char** argv) {
     ember::log::info("OpenGL {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     ember::log::info("Renderer {}", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
+        const float vertices[] = {
+        0.0f,  0.5f,  0.0f,  // top
+        -0.5f, -0.5f, 0.0f,  // bottom left
+        0.5f,  -0.5f, 0.0f,  // bottom right
+    };
+
+    GLuint vao = 0;
+    GLuint vbo = 0;
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
+    glEnableVertexAttribArray(0);
+
+    const GLuint program = createProgram();
+
     long frame = 0;
     while (glfwWindowShouldClose(window) == GLFW_FALSE && frame != maxFrames) {
         int width = 0;
@@ -70,6 +126,9 @@ int main(int argc, char** argv) {
 
         glClearColor(0.16f, 0.06f, 0.03f, 1.0f);  // dark ember
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glUseProgram(program);
+        glBindVertexArray(vao);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
@@ -79,43 +138,5 @@ int main(int argc, char** argv) {
     glfwDestroyWindow(window);
     glfwTerminate();
     return EXIT_SUCCESS;
-    constexpr const char* kVertexShader = R"(#version 410 core
-layout(location = 0) in vec3 aPos;
-void main() {
-    gl_Position = vec4(aPos, 1.0);
-}
-)";
 
-    constexpr const char* kFragmentShader = R"(#version 410 core
-out vec4 fragColor;
-void main() {
-    fragColor = vec4(1.0, 0.45, 0.1, 1.0);
-}
-)";
-
-    GLuint compileShader(GLenum type, const char* source) {
-        const GLuint shader = glCreateShader(type);
-        glShaderSource(shader, 1, &source, nullptr);
-        glCompileShader(shader);
-        GLint ok = GL_FALSE;
-        glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-        if (ok != GL_TRUE) {
-            char message[512] = {};
-            glGetShaderInfoLog(shader, sizeof(message), nullptr, message);
-            ember::log::error("Shader error: {}", static_cast<const char*>(message));
-        }
-        return shader;
-    }
-
-    GLuint createProgram() {
-        const GLuint vertex = compileShader(GL_VERTEX_SHADER, kVertexShader);
-        const GLuint fragment = compileShader(GL_FRAGMENT_SHADER, kFragmentShader);
-        const GLuint program = glCreateProgram();
-        glAttachShader(program, vertex);
-        glAttachShader(program, fragment);
-        glLinkProgram(program);
-        glDeleteShader(vertex);
-        glDeleteShader(fragment);
-        return program;
-    }
-} // namespace
+} 
