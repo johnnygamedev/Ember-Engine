@@ -104,11 +104,25 @@ int main(int argc, char** argv) {
     ember::log::info("OpenGL {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     ember::log::info("Renderer {}", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
-    const float vertices[] = {
-        // position         // colour
-        0.0f,  0.5f,  0.0f, 1.0f, 0.0f, 0.0f,  // top, red
-        -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,  // bottom left, green
-        0.5f,  -0.5f, 0.0f, 0.0f, 0.0f, 1.0f,  // bottom right, blue
+       const float vertices[] = {
+        // position           // colour
+        -0.5f, -0.5f, 0.5f,  0.0f, 0.0f, 1.0f,  // 0 front bottom left
+        0.5f,  -0.5f, 0.5f,  1.0f, 0.0f, 1.0f,  // 1 front bottom right
+        0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 1.0f,  // 2 front top right
+        -0.5f, 0.5f,  0.5f,  0.0f, 1.0f, 1.0f,  // 3 front top left
+        -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,  // 4 back bottom left
+        0.5f,  -0.5f, -0.5f, 1.0f, 0.0f, 0.0f,  // 5 back bottom right
+        0.5f,  0.5f,  -0.5f, 1.0f, 1.0f, 0.0f,  // 6 back top right
+        -0.5f, 0.5f,  -0.5f, 0.0f, 1.0f, 0.0f,  // 7 back top left
+    };
+
+    const GLuint indices[] = {
+        0, 1, 2, 2, 3, 0,  // front
+        5, 4, 7, 7, 6, 5,  // back
+        4, 0, 3, 3, 7, 4,  // left
+        1, 5, 6, 6, 2, 1,  // right
+        3, 2, 6, 6, 7, 3,  // top
+        4, 5, 1, 1, 0, 4,  // bottom
     };
 
     GLuint vao = 0;
@@ -117,6 +131,11 @@ int main(int argc, char** argv) {
     glGenBuffers(1, &vbo);
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
+
+    GLuint ebo = 0;
+    glGenBuffers(1, &ebo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
     glEnableVertexAttribArray(0);
@@ -126,7 +145,7 @@ int main(int argc, char** argv) {
 
         const GLuint program = createProgram();
     const GLint mvpLocation = glGetUniformLocation(program, "uMvp");
-
+        glEnable(GL_DEPTH_TEST);
     long frame = 0;
     while (glfwWindowShouldClose(window) == GLFW_FALSE && frame != maxFrames) {
         int width = 0;
@@ -140,15 +159,15 @@ int main(int argc, char** argv) {
         const float time = static_cast<float>(glfwGetTime());
         const float aspect = height > 0 ? static_cast<float>(width) / static_cast<float>(height) : 1.0f;
 
-        const ember::Mat4 model = ember::rotationY(time);
-        const ember::Mat4 view = ember::lookAt({0.0f, 0.0f, 2.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f});
+               const ember::Mat4 model = ember::rotationY(time) * ember::rotationX(time * 0.5f);
+        const ember::Mat4 view = ember::lookAt({0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f});
         const ember::Mat4 projection = ember::perspective(1.0f, aspect, 0.1f, 100.0f);
         const ember::Mat4 mvp = projection * view * model;
 
         glUseProgram(program);
         glUniformMatrix4fv(mvpLocation, 1, GL_FALSE, mvp.m.data());
-        glBindVertexArray(vao);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glUniformMatrix4fv(mvpLocation, 1, GL_FALSE, mvp.m.data());
+        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
