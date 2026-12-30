@@ -22,15 +22,19 @@ void onKey(GLFWwindow* window, int key, int /*scancode*/, int action, int /*mods
 }
 constexpr const char* kVertexShader = R"(#version 410 core
 layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aColor;
+out vec3 vColor;
 void main() {
+    vColor = aColor;
     gl_Position = vec4(aPos, 1.0);
 }
 )";
 
 constexpr const char* kFragmentShader = R"(#version 410 core
+in vec3 vColor;
 out vec4 fragColor;
 void main() {
-    fragColor = vec4(1.0, 0.45, 0.1, 1.0);
+    fragColor = vec4(vColor, 1.0);
 }
 )";
 
