@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
     ember::log::info("OpenGL {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     ember::log::info("Renderer {}", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
-       const float vertices[] = {
+    const float vertices[] = {
         // position           // colour
         -0.5f, -0.5f, 0.5f,  0.0f, 0.0f, 1.0f,  // 0 front bottom left
         0.5f,  -0.5f, 0.5f,  1.0f, 0.0f, 1.0f,  // 1 front bottom right
@@ -143,9 +143,9 @@ int main(int argc, char** argv) {
                           reinterpret_cast<const void*>(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
-        const GLuint program = createProgram();
+    const GLuint program = createProgram();
     const GLint mvpLocation = glGetUniformLocation(program, "uMvp");
-        glEnable(GL_DEPTH_TEST);
+    glEnable(GL_DEPTH_TEST);
     long frame = 0;
     while (glfwWindowShouldClose(window) == GLFW_FALSE && frame != maxFrames) {
         int width = 0;
@@ -159,7 +159,7 @@ int main(int argc, char** argv) {
         const float time = static_cast<float>(glfwGetTime());
         const float aspect = height > 0 ? static_cast<float>(width) / static_cast<float>(height) : 1.0f;
 
-               const ember::Mat4 model = ember::rotationY(time) * ember::rotationX(time * 0.5f);
+        const ember::Mat4 model = ember::rotationY(time) * ember::rotationX(time * 0.5f);
         const ember::Mat4 view = ember::lookAt({0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f});
         const ember::Mat4 projection = ember::perspective(1.0f, aspect, 0.1f, 100.0f);
         const ember::Mat4 mvp = projection * view * model;
