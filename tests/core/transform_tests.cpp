@@ -49,4 +49,20 @@ TEST(Transform, RotationYTurnsZIntoX) {
     EXPECT_NEAR(x.x, 0.0f, 1e-6f);
     EXPECT_NEAR(x.z, -1.0f, 1e-6f);
 }
+TEST(Transform, PerspectiveMakesFarThingsSmaller) {
+    const Mat4 p = perspective(std::numbers::pi_v<float> / 2.0f, 2.0f, 1.0f, 3.0f);
+    const Vec4 close = p * Vec4{1, 1, -1, 1};
+    const Vec4 distant = p * Vec4{1, 1, -2, 1};
+    EXPECT_NEAR(close.x / close.w, 0.5f, 1e-5f);
+    EXPECT_NEAR(close.y / close.w, 1.0f, 1e-5f);
+    EXPECT_NEAR(distant.y / distant.w, 0.5f, 1e-5f);
+}
+
+TEST(Transform, PerspectiveMapsNearAndFar) {
+    const Mat4 p = perspective(std::numbers::pi_v<float> / 2.0f, 2.0f, 1.0f, 3.0f);
+    const Vec4 n = p * Vec4{0, 0, -1, 1};
+    const Vec4 f = p * Vec4{0, 0, -3, 1};
+    EXPECT_NEAR(n.z / n.w, -1.0f, 1e-5f);
+    EXPECT_NEAR(f.z / f.w, 1.0f, 1e-5f);
+}
 }  // namespace ember

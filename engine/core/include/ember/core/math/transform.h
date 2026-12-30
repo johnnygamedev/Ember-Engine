@@ -50,5 +50,17 @@ inline Mat4 rotationY(float radians) {
     result(2, 2) = c;
     return result;
 }
+inline Mat4 perspective(float fovY, float aspect, float zNear, float zFar) {
+    const float f = 1.0f / std::tan(fovY / 2.0f);
+    const float a = (zFar + zNear) / (zNear - zFar);
+    const float b = 2.0f * zFar * zNear / (zNear - zFar);
+    Mat4 result;
+    result(0, 0) = f / aspect;
+    result(1, 1) = f;
+    result(2, 2) = a;
+    result(2, 3) = b;
+    result(3, 2) = -1.0f;
+    return result;
+}
 
 }  // namespace ember
