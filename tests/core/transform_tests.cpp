@@ -65,4 +65,19 @@ TEST(Transform, PerspectiveMapsNearAndFar) {
     EXPECT_NEAR(n.z / n.w, -1.0f, 1e-5f);
     EXPECT_NEAR(f.z / f.w, 1.0f, 1e-5f);
 }
+TEST(Transform, LookAtPutsTargetInFront) {
+    const Mat4 view = lookAt({0, 0, 5}, {0, 0, 0}, {0, 1, 0});
+    const Vec4 v = view * Vec4{0, 0, 0, 1};
+    EXPECT_NEAR(v.x, 0.0f, 1e-5f);
+    EXPECT_NEAR(v.y, 0.0f, 1e-5f);
+    EXPECT_NEAR(v.z, -5.0f, 1e-5f);
+}
+
+TEST(Transform, LookAtFromTheSide) {
+    const Mat4 view = lookAt({5, 0, 0}, {0, 0, 0}, {0, 1, 0});
+    const Vec4 v = view * Vec4{0, 1, -1, 1};
+    EXPECT_NEAR(v.x, 1.0f, 1e-5f);
+    EXPECT_NEAR(v.y, 1.0f, 1e-5f);
+    EXPECT_NEAR(v.z, -5.0f, 1e-5f);
+}
 }  // namespace ember

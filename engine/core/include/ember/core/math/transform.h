@@ -62,5 +62,21 @@ inline Mat4 perspective(float fovY, float aspect, float zNear, float zFar) {
     result(3, 2) = -1.0f;
     return result;
 }
+inline Mat4 lookAt(const Vec3& eye, const Vec3& target, const Vec3& up) {
+    const Vec3 forward = normalize(target - eye);
+    const Vec3 right = normalize(cross(forward, up));
+    const Vec3 camUp = cross(right, forward);
+    Mat4 turn = Mat4::identity();
+    turn(0, 0) = right.x;
+    turn(0, 1) = right.y;
+    turn(0, 2) = right.z;
+    turn(1, 0) = camUp.x;
+    turn(1, 1) = camUp.y;
+    turn(1, 2) = camUp.z;
+    turn(2, 0) = -forward.x;
+    turn(2, 1) = -forward.y;
+    turn(2, 2) = -forward.z;
+    return turn * translation(-eye);
+}
 
 }  // namespace ember
