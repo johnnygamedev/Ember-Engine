@@ -8,7 +8,7 @@
 #include <string_view>
 
 #include "ember/core/log.h"
-
+#include "ember/core/math/transform.h"
 namespace {
 
 void onGlfwError(int code, const char* description) {
@@ -24,9 +24,10 @@ constexpr const char* kVertexShader = R"(#version 410 core
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aColor;
 out vec3 vColor;
+uniform mat4 uMvp;
 void main() {
     vColor = aColor;
-    gl_Position = vec4(aPos, 1.0);
+    gl_Position = uMvp * vec4(aPos, 1.0);
 }
 )";
 
@@ -103,7 +104,7 @@ int main(int argc, char** argv) {
     ember::log::info("OpenGL {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     ember::log::info("Renderer {}", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
-        const float vertices[] = {
+    const float vertices[] = {
         // position         // colour
         0.0f,  0.5f,  0.0f, 1.0f, 0.0f, 0.0f,  // top, red
         -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,  // bottom left, green
@@ -123,7 +124,8 @@ int main(int argc, char** argv) {
                           reinterpret_cast<const void*>(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
-    const GLuint program = createProgram();
+        const GLuint program = createProgram();
+    const GLint mvpLocation = glGetUniformLocation(program, "uMvp");
 
     long frame = 0;
     while (glfwWindowShouldClose(window) == GLFW_FALSE && frame != maxFrames) {
@@ -134,7 +136,17 @@ int main(int argc, char** argv) {
 
         glClearColor(0.16f, 0.06f, 0.03f, 1.0f);  // dark ember
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        const float time = static_cast<float>(glfwGetTime());
+        const float aspect = height > 0 ? static_cast<float>(width) / static_cast<float>(height) : 1.0f;
+
+        const ember::Mat4 model = ember::rotationY(time);
+        const ember::Mat4 view = ember::lookAt({0.0f, 0.0f, 2.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f});
+        const ember::Mat4 projection = ember::perspective(1.0f, aspect, 0.1f, 100.0f);
+        const ember::Mat4 mvp = projection * view * model;
+
         glUseProgram(program);
+        glUniformMatrix4fv(mvpLocation, 1, GL_FALSE, mvp.m.data());
         glBindVertexArray(vao);
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
@@ -146,5 +158,4 @@ int main(int argc, char** argv) {
     glfwDestroyWindow(window);
     glfwTerminate();
     return EXIT_SUCCESS;
-
-} 
+}
