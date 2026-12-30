@@ -79,4 +79,43 @@ int main(int argc, char** argv) {
     glfwDestroyWindow(window);
     glfwTerminate();
     return EXIT_SUCCESS;
+    constexpr const char* kVertexShader = R"(#version 410 core
+layout(location = 0) in vec3 aPos;
+void main() {
+    gl_Position = vec4(aPos, 1.0);
 }
+)";
+
+    constexpr const char* kFragmentShader = R"(#version 410 core
+out vec4 fragColor;
+void main() {
+    fragColor = vec4(1.0, 0.45, 0.1, 1.0);
+}
+)";
+
+    GLuint compileShader(GLenum type, const char* source) {
+        const GLuint shader = glCreateShader(type);
+        glShaderSource(shader, 1, &source, nullptr);
+        glCompileShader(shader);
+        GLint ok = GL_FALSE;
+        glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+        if (ok != GL_TRUE) {
+            char message[512] = {};
+            glGetShaderInfoLog(shader, sizeof(message), nullptr, message);
+            ember::log::error("Shader error: {}", static_cast<const char*>(message));
+        }
+        return shader;
+    }
+
+    GLuint createProgram() {
+        const GLuint vertex = compileShader(GL_VERTEX_SHADER, kVertexShader);
+        const GLuint fragment = compileShader(GL_FRAGMENT_SHADER, kFragmentShader);
+        const GLuint program = glCreateProgram();
+        glAttachShader(program, vertex);
+        glAttachShader(program, fragment);
+        glLinkProgram(program);
+        glDeleteShader(vertex);
+        glDeleteShader(fragment);
+        return program;
+    }
+} // namespace
