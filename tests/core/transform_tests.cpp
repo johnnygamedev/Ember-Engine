@@ -1,6 +1,7 @@
 #include "ember/core/math/transform.h"
 
 #include <gtest/gtest.h>
+#include <numbers>
 
 namespace ember {
     TEST(Transform, TranslationMovesPoint) {
@@ -16,5 +17,16 @@ namespace ember {
         const Vec4 p{1, 0, 0, 1};
         EXPECT_EQ((t * s * p), (Vec4{7, 0, 0, 1}));
         EXPECT_EQ((s * t * p), (Vec4{12, 0, 0, 1}));
+    }
+    TEST(Transform, RotationZTurnsXIntoY) {
+        const Vec4 v = rotationZ(std::numbers::pi_v<float> / 2.0f) * Vec4{1, 0, 0, 1};
+        EXPECT_NEAR(v.x, 0.0f, 1e-6f);
+        EXPECT_NEAR(v.y, 1.0f, 1e-6f);
+    }
+
+    TEST(Transform, RotationZTurnsYIntoMinusX) {
+        const Vec4 v = rotationZ(std::numbers::pi_v<float> / 2.0f) * Vec4{0, 1, 0, 1};
+        EXPECT_NEAR(v.x, -1.0f, 1e-6f);
+        EXPECT_NEAR(v.y, 0.0f, 1e-6f);
     }
     }
