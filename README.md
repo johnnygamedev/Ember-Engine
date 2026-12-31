@@ -2,48 +2,84 @@
 
 ![CI](https://github.com/johnnygamedev/Ember-Engine/actions/workflows/ci.yml/badge.svg)
 
-A C++20 3D graphics and physics engine built from scratch on **OpenGL 4.1 core**, with a custom
-rigid-body physics solver, Lua scripting, unit tests and CI on Windows, macOS and Linux.
+My 3D graphics and physics engine, written from scratch in C++20 on top of OpenGL 4.1. Right now it opens a window and draws a spinning cube using my own vector and matrix code.
 
-> Work in progress. Current milestone: **M0, project skeleton** (build system, CI, first tests, OpenGL window).
+The long-term plan is a proper renderer, a 3D rigid-body physics solver and Lua scripting, all covered by unit tests. None of those three are built yet, see the [todo list](#todo).
 
-## Building
+![spinning cube](docs/images/spinning-cube.gif)
 
-You need **CMake 3.25+**, **Ninja** and a C++20 compiler (MSVC 2022+, Clang 16+/Xcode 15+, or GCC 13+).
-Dependencies (GLFW, GoogleTest) are downloaded automatically by CMake.
+*First 3D object on screen, 30 Dec 2026. 8 corners, 12 triangles, one colour per corner blended across the faces. The move, turn and camera matrices are all from [`transform.h`](engine/core/include/ember/core/math/transform.h).*
+
+## Why
+
+I'd already made a [2D physics engine](https://github.com/johnnygamedev/2D-Physics-Engine) and started a [software renderer](https://github.com/johnnygamedev/Software3DRenderer), and I wanted to bring the two ideas together in 3D. I'm writing the maths myself instead of using a library, so I understand what each matrix does. I use Claude for debugging and for help with the newer parts as I work through them.
+
+## Built with
+
+- C++20 and CMake presets
+- OpenGL 4.1 core, the newest version macOS supports
+- [GLFW](https://www.glfw.org/) for the window and input, [glad](https://github.com/Dav1dde/glad) to load OpenGL
+- [GoogleTest](https://github.com/google/googletest) for unit tests
+- GitHub Actions, set up to build and test on Windows, macOS and Linux
+
+## How it fits together
+
+```
+cube corners (position + colour)      time
+   |                                   |
+   |                                   v
+   |            model       spin the cube       rotationY * rotationX
+   |            view        place the camera    lookAt
+   |            projection  add depth           perspective
+   |                                   |
+   v                                   v
+vertex buffer  ------------>  vertex shader  (projection * view * model * corner)
+                                       |
+                                       v
+                              fragment shader  ->  window
+```
+
+## What's in here
+
+- [`engine/core/`](engine/core/) - the engine library so far: `Vec3`, `Vec4`, `Mat4`, transforms and logging
+- [`apps/sandbox/`](apps/sandbox/) - the demo app that draws the cube
+- [`tests/core/`](tests/core/) - 22 unit tests for the maths
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) - builds, tests, checks for memory errors and checks formatting on every push to main
+- [`cmake/`](cmake/) - compiler warnings, sanitizers and dependencies
+- [`third_party/glad/`](third_party/glad/) - generated OpenGL loader, not my code
+- `engine/gfx`, `engine/renderer`, `engine/physics`, `engine/platform`, `engine/scripting` - empty for now, these are the planned parts
+
+## Running it
+
+You need CMake 3.25+, Ninja and a C++20 compiler. CMake downloads GLFW and GoogleTest for you.
 
 ```sh
-cmake --preset dev            # configure (Debug)
-cmake --build --preset dev    # build
-ctest --preset dev            # run unit tests
+cmake --preset dev
+cmake --build --preset dev
+ctest --preset dev
 ```
 
-Then run the sandbox (Esc closes it):
+Then start the sandbox (Esc closes it):
 
-| Platform | Path |
-|----------|------|
-| Windows  | `build\dev\apps\sandbox\ember_sandbox.exe` |
-| macOS / Linux | `./build/dev/apps/sandbox/ember_sandbox` |
-
-**Windows:** run the commands from a *Developer PowerShell for Visual Studio* (it puts MSVC, CMake and
-Ninja on your PATH), or open the folder in Visual Studio with *File > Open > Folder* and pick the
-`dev` preset.
-**macOS:** `cmake --preset xcode` generates an Xcode project in `build/xcode`.
-
-Other presets: `release`, and `asan` (AddressSanitizer + UndefinedBehaviorSanitizer, Linux/macOS).
-
-## Layout
-
+```sh
+build\dev\apps\sandbox\ember_sandbox.exe      # Windows
+./build/dev/apps/sandbox/ember_sandbox        # macOS / Linux
 ```
-engine/core      math, logging, memory (no dependencies)
-engine/gfx       thin OpenGL layer            (planned)
-engine/renderer  scene rendering              (planned)
-engine/physics   rigid-body physics           (planned)
-engine/scripting Lua bindings                 (planned)
-apps/sandbox     demo application
-tests/           GoogleTest suites, one per module
-third_party/glad OpenGL 4.1 core loader generated with glad 2
-```
+
+On Windows, run these from a Developer PowerShell for Visual Studio, or open the folder in Visual Studio and pick the `dev` preset. On a Mac, `cmake --preset xcode` makes an Xcode project.
+
+## Todo
+
+- [x] project setup, CI and an OpenGL window
+- [x] vectors and matrices
+- [x] move, scale, rotate, perspective and camera
+- [x] spinning cube
+- [ ] lighting
+- [ ] quaternions
+- [ ] renderer layer
+- [ ] 3D rigid-body physics
+- [ ] Lua scripting
+- [ ] Metal backend (maybe, once the rest works)
 
 ## License
 
